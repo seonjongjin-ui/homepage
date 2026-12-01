@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>문학도의 AI 공방 글</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{
+  --bg:#ffffff; --alt:#f5f5f7; --surface:#ffffff; --card:#f5f5f7; --fg:#1d1d1f; --muted:#6e6e73; --line:#d2d2d7;
+  --accent:#0a66d8; --accent-soft:#e8f0fc; --warn:#b3261e; --warn-soft:#fdecea; --ok:#1d7a4a; --ok-soft:#e2f3e9;
+  --f:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,"Malgun Gothic",sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#000000; --alt:#101012; --surface:#1c1c1e; --card:#161618; --fg:#f5f5f7; --muted:#a1a1a6; --line:#38383d;
+  --accent:#4a94ff; --accent-soft:#0f2340; --warn:#ff8a80; --warn-soft:#3a1512; --ok:#5fd39a; --ok-soft:#12291d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#000000; --alt:#101012; --surface:#1c1c1e; --card:#161618; --fg:#f5f5f7; --muted:#a1a1a6; --line:#38383d;
+  --accent:#4a94ff; --accent-soft:#0f2340; --warn:#ff8a80; --warn-soft:#3a1512; --ok:#5fd39a; --ok-soft:#12291d; color-scheme:dark}
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f);font-size:17px;line-height:1.7;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word;
+  padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));padding-block:0}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:14px;border-bottom:1px solid var(--line);font-size:14px}
+.top a{color:var(--fg);text-decoration:none;font-weight:600}
+.btn{font:inherit;font-size:15px;border:1px solid var(--accent);background:var(--accent);color:#fff;padding:8px 18px;border-radius:999px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.danger{background:transparent;color:var(--warn);border-color:var(--warn)}
+.btn.danger.arm{background:var(--warn);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.prose h2{font-size:26px;letter-spacing:-.02em;line-height:1.3;margin:40px 0 10px}
+.prose h3{font-size:21px;margin:32px 0 8px}
+.prose h4,.prose h5{font-size:18px;margin:24px 0 6px}
+.prose p{margin:14px 0}
+.prose ul,.prose ol{padding-left:22px}
+.prose li{margin:4px 0}
+.prose blockquote{margin:20px 0;padding:4px 18px;border-left:3px solid var(--line);color:var(--muted)}
+.prose code{font-family:var(--mono);font-size:.88em;background:var(--alt);padding:1px 5px;border-radius:4px}
+.prose pre{background:var(--alt);padding:16px;border-radius:12px;overflow-x:auto}
+.prose pre code{background:none;padding:0}
+.prose img{max-width:100%;border-radius:12px;display:block;margin:20px auto}
+.prose hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+
+.wrap{max-width:700px;margin:0 auto;padding-block:8px 80px}
+header.post{padding-block:56px 24px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.cat{font-size:14px;font-weight:600;color:var(--accent)}
+h1{font-size:clamp(30px,5.4vw,48px);line-height:1.18;letter-spacing:-.03em;margin:10px 0 14px;text-wrap:balance}
+.sum{font-size:20px;color:var(--muted);margin:0 0 16px;line-height:1.5}
+.date{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.state{padding:80px 0;text-align:center;color:var(--muted)}
+.foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font-size:15px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top"><a href="index.html#notes">← 문학도의 AI 공방</a></nav>
+  <article id="post"><p class="state" id="state">글을 불러오는 중입니다.</p></article>
+  <div class="foot"><a href="index.html#notes">다른 글 보기 ›</a></div>
+</div>
+<script>
+/* 작은 마크다운 변환기: 제목, 굵게, 기울임, 링크, 이미지, 목록, 인용, 코드, 구분선 */
+function mdToHtml(src){
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  const safeUrl=u=>/^(https?:\/\/|\/|\.\/|[a-z0-9_-]+\.(html|png|jpe?g|gif|webp|svg)(#.*)?$|#)/i.test(u)?u:'#';
+  const inline=t=>{t=esc(t);
+    t=t.replace(/`([^`]+)`/g,'<code>$1</code>');
+    t=t.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g,(m,a,u)=>'<img alt="'+a+'" src="'+safeUrl(u)+'" loading="lazy">');
+    t=t.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(m,a,u)=>{const s=safeUrl(u);return'<a href="'+s+'"'+(/^https?:/.test(s)?' target="_blank" rel="noopener"':'')+'>'+a+'</a>'});
+    t=t.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*])\*([^*\s][^*]*)\*/g,'$1<em>$2</em>');
+    return t};
+  const lines=String(src||'').replace(/\r\n?/g,'\n').split('\n');let out=[],i=0;
+  while(i<lines.length){let l=lines[i];
+    if(/^```/.test(l)){const buf=[];i++;while(i<lines.length&&!/^```/.test(lines[i]))buf.push(lines[i++]);i++;out.push('<pre><code>'+esc(buf.join('\n'))+'</code></pre>');continue}
+    if(/^\s*$/.test(l)){i++;continue}
+    let m=l.match(/^(#{1,4})\s+(.*)$/);if(m){const n=Math.min(4,m[1].length+1);out.push('<h'+n+'>'+inline(m[2])+'</h'+n+'>');i++;continue}
+    if(/^(-{3,}|\*{3,})\s*$/.test(l)){out.push('<hr>');i++;continue}
+    if(/^>\s?/.test(l)){const buf=[];while(i<lines.length&&/^>\s?/.test(lines[i]))buf.push(lines[i++].replace(/^>\s?/,''));out.push('<blockquote>'+inline(buf.join(' '))+'</blockquote>');continue}
+    if(/^\s*[-*]\s+/.test(l)){const buf=[];while(i<lines.length&&/^\s*[-*]\s+/.test(lines[i]))buf.push('<li>'+inline(lines[i++].replace(/^\s*[-*]\s+/,''))+'</li>');out.push('<ul>'+buf.join('')+'</ul>');continue}
+    if(/^\s*\d+[.)]\s+/.test(l)){const buf=[];while(i<lines.length&&/^\s*\d+[.)]\s+/.test(lines[i]))buf.push('<li>'+inline(lines[i++].replace(/^\s*\d+[.)]\s+/,''))+'</li>');out.push('<ol>'+buf.join('')+'</ol>');continue}
+    const buf=[];while(i<lines.length&&!/^\s*$/.test(lines[i])&&!/^(#{1,4}\s|```|>|\s*[-*]\s+|\s*\d+[.)]\s+)/.test(lines[i]))buf.push(inline(lines[i++]));
+    if(!buf.length){buf.push(inline(lines[i++]))}
+    out.push('<p>'+buf.join('<br>')+'</p>')}
+  return out.join('\n')}
+
+(async function(){
+  const box=document.getElementById('post');
+  const fail=t=>{box.innerHTML='';const p=document.createElement('p');p.className='state';p.textContent=t;box.appendChild(p)};
+  const id=decodeURIComponent(location.hash.slice(1));
+  if(!id){fail('어떤 글인지 주소에 표시되지 않았습니다. 목록에서 글을 골라 주세요.');return}
+  let posts;try{const r=await fetch('posts.json',{cache:'no-store'});posts=await r.json()}catch(e){fail('글 목록을 불러오지 못했습니다. 잠시 뒤 새로 고침해 주세요.');return}
+  const p=(posts||[]).find(x=>x.id===id);
+  if(!p){fail('이 글은 지워졌거나 주소가 바뀌었습니다.');return}
+  document.title=p.title+' · 문학도의 AI 공방';
+  box.innerHTML='';
+  const h=document.createElement('header');h.className='post';
+  const c=document.createElement('div');c.className='cat';c.textContent=p.category||'글';
+  const t=document.createElement('h1');t.textContent=p.title;
+  h.append(c,t);
+  if(p.summary){const s=document.createElement('p');s.className='sum';s.textContent=p.summary;h.append(s)}
+  const d=document.createElement('div');d.className='date';d.textContent=p.date+(p.updated&&p.updated!==p.date?' · 수정 '+p.updated:'');h.append(d);
+  const body=document.createElement('div');body.className='prose';body.innerHTML=mdToHtml(p.body);
+  box.append(h,body);
+})();
+window.addEventListener('hashchange',()=>location.reload());
+</script>
+</body>
+</html>
