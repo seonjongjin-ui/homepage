@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>글 관리</title>
+<title>작품 관리</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 :root{
@@ -54,6 +54,8 @@ h1{font-size:clamp(28px,4.6vw,40px);letter-spacing:-.03em;margin:40px 0 8px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 label{display:grid;gap:4px;font-size:14px;font-weight:600;min-width:0}
+.fld{display:grid;gap:4px;font-size:14px;font-weight:600;min-width:0}
+.fld small{font-weight:400;color:var(--muted)}
 label small{font-weight:400;color:var(--muted)}
 input,select,textarea{font:inherit;font-size:16px;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-width:0}
 textarea{min-height:360px;line-height:1.6;resize:vertical;font-family:var(--f)}
@@ -82,8 +84,8 @@ details summary{cursor:pointer;font-weight:600;font-size:15px}
 <body>
 <div class="wrap">
   <nav class="top"><a href="index.html">← 홈페이지</a><span class="status" id="conn"><i></i><span>연결 안 됨</span></span></nav>
-  <h1>글 관리</h1>
-  <p class="lead">여기서 쓴 글은 GitHub 저장소의 posts.json에 저장되고, 약 1분 뒤 홈페이지에 반영됩니다. 이 페이지는 검색에 나오지 않으며, 열쇠(토큰)가 있는 사람만 저장할 수 있습니다.</p>
+  <h1>작품 관리</h1>
+  <p class="lead">여기서 올린 작품은 GitHub 저장소(글은 posts.json, 파일은 media 폴더)에 저장되고, 약 1분 뒤 홈페이지에 반영됩니다. 이 페이지는 검색에 나오지 않으며, 열쇠(토큰)가 있는 사람만 저장할 수 있습니다.</p>
 
   <section class="panel" id="setup">
     <h2>1. 저장소 연결</h2>
@@ -112,7 +114,7 @@ details summary{cursor:pointer;font-weight:600;font-size:15px}
   </section>
 
   <section class="panel" id="listp" hidden>
-    <div class="row" style="justify-content:space-between"><h2 style="margin:0">2. 글 목록</h2><button class="btn" id="new" type="button">새 글 쓰기</button></div>
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">2. 작품 목록</h2><button class="btn" id="new" type="button">새 작품 올리기</button></div>
     <div id="list" style="margin-top:14px"></div>
     <p class="msg" id="list-msg" role="status"></p>
   </section>
@@ -121,12 +123,16 @@ details summary{cursor:pointer;font-weight:600;font-size:15px}
     <h2 id="ed-title">새 글</h2>
     <div class="grid">
       <label style="grid-column:1/-1">제목<input id="f-title" maxlength="120"></label>
-      <label>분류<select id="f-cat"><option>제작기</option><option>생각</option><option>소식</option></select></label>
+      <label>종류<select id="f-kind"><option value="text">글</option><option value="image">그림</option><option value="video">영상</option><option value="music">음악</option></select></label>
       <label>날짜<input id="f-date" type="date"></label>
+      <label id="cat-wrap">글 분류 <small>글일 때만</small><select id="f-cat"><option>생각</option><option>기록</option><option>가이드</option><option>소식</option></select></label>
+      <div class="fld" id="media-wrap" style="grid-column:1/-1"><span>작품 파일 또는 주소 <small id="media-hint">그림 파일을 올리거나 이미지 주소(https://…)를 넣으세요</small></span>
+        <span class="row" style="flex-wrap:nowrap"><input id="f-media" placeholder="media/… 또는 https://…"><label class="btn ghost" for="f-file" style="display:inline-block;white-space:nowrap;font-weight:400">파일 올리기</label></span>
+        <input type="file" id="f-file" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none"></div>
       <label style="grid-column:1/-1">한 줄 소개 <small>목록에 보이는 설명</small><input id="f-sum" maxlength="200"></label>
     </div>
     <div class="edit">
-      <label>본문 <small># 제목, **굵게**, - 목록, [링크](https://…), ![사진](https://…)</small><textarea id="f-body"></textarea></label>
+      <label>설명·본문 <small># 제목, **굵게**, - 목록, [링크](https://…), ![사진](https://…)</small><textarea id="f-body"></textarea></label>
       <div><div style="font-size:14px;font-weight:600;margin-bottom:4px">미리보기</div><div class="preview prose" id="prev"></div></div>
     </div>
     <div class="row" style="margin-top:16px">
@@ -189,12 +195,12 @@ function mdToHtml(src){
   }
   function render(){
     const box=$('list');box.innerHTML='';
-    if(!posts.length){const d=document.createElement('div');d.className='empty';d.textContent='아직 글이 없습니다. "새 글 쓰기"로 첫 글을 올려 보세요.';box.append(d);return}
+    if(!posts.length){const d=document.createElement('div');d.className='empty';d.textContent='아직 작품이 없습니다. "새 작품 올리기"로 첫 작품을 올려 보세요.';box.append(d);return}
     const wrap=document.createElement('div');wrap.className='tbl';const t=document.createElement('table');
-    t.innerHTML='<thead><tr><th>날짜</th><th>분류</th><th>제목</th><th></th></tr></thead>';const tb=document.createElement('tbody');
+    t.innerHTML='<thead><tr><th>날짜</th><th>종류</th><th>제목</th><th></th></tr></thead>';const tb=document.createElement('tbody');
     [...posts].sort((a,b)=>b.date.localeCompare(a.date)).forEach(p=>{const tr=document.createElement('tr');
       const td=(c,cls)=>{const x=document.createElement('td');if(cls)x.className=cls;if(c!=null)x.textContent=c;tr.append(x);return x};
-      td(p.date,'d');td(p.category);const tt=td(null);const a=document.createElement('a');a.href='post.html#'+encodeURIComponent(p.id);a.textContent=p.title;a.target='_blank';tt.append(a);
+      td(p.date,'d');td({text:'글',image:'그림',video:'영상',music:'음악'}[p.kind]||'글');const tt=td(null);const a=document.createElement('a');a.href='post.html#'+encodeURIComponent(p.id);a.textContent=p.title;a.target='_blank';tt.append(a);
       const ac=td(null,'a');const e=document.createElement('button');e.className='btn ghost';e.type='button';e.textContent='수정';e.onclick=()=>openEditor(p);
       const del=document.createElement('button');del.className='btn danger';del.type='button';del.textContent='삭제';
       del.onclick=async()=>{if(!del.classList.contains('arm')){del.classList.add('arm');del.textContent='정말 삭제?';setTimeout(()=>{del.classList.remove('arm');del.textContent='삭제'},4000);return}
@@ -204,21 +210,36 @@ function mdToHtml(src){
       ac.append(e,del);tb.append(tr)});
     t.append(tb);wrap.append(t);box.append(wrap)}
   function openEditor(p){editing=p||null;$('editor').hidden=false;$('ed-title').textContent=p?'글 수정':'새 글';
-    $('f-title').value=p?p.title:'';$('f-cat').value=p?p.category:'제작기';$('f-date').value=p?p.date:today();$('f-sum').value=p?p.summary||'':'';$('f-body').value=p?p.body||'':'';
+    $('f-title').value=p?p.title:'';$('f-kind').value=p&&p.kind?p.kind:'text';$('f-media').value=p?p.media||'':'';$('f-cat').value=p&&p.category?p.category:'생각';kindUI();$('f-date').value=p?p.date:today();$('f-sum').value=p?p.summary||'':'';$('f-body').value=p?p.body||'':'';
     prev();say('ed-msg','');$('editor').scrollIntoView({behavior:'smooth',block:'start'});$('f-title').focus({preventScroll:true})}
   function prev(){$('prev').innerHTML=mdToHtml($('f-body').value)||'<p style="color:var(--muted)">본문을 쓰면 여기에 보입니다.</p>'}
+
+  const HINT={text:'',image:'그림 파일(jpg·png·webp, 10MB 이하 권장)을 올리거나 이미지 주소를 넣으세요',video:'유튜브 주소를 넣는 것을 권합니다. 짧은 mp4(20MB 이하)는 파일로 올려도 됩니다',music:'mp3 파일(20MB 이하)을 올리거나 유튜브·사운드클라우드 주소를 넣으세요'};
+  function kindUI(){const k=$('f-kind').value;$('media-wrap').hidden=k==='text';$('cat-wrap').hidden=k!=='text';$('media-hint').textContent=HINT[k];
+    $('f-file').accept=k==='image'?'image/*':k==='video'?'video/mp4,video/webm':k==='music'?'audio/*':''}
+  $('f-kind').addEventListener('change',kindUI);
+  $('f-file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+    if(f.size>25*1024*1024){say('ed-msg','파일이 너무 큽니다(25MB 초과). 영상은 유튜브에 올리고 주소를 넣으세요.','err');return}
+    const name=today().replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,6)+'-'+f.name.toLowerCase().replace(/[^\w.\-가-힣]+/g,'-').slice(-60);
+    say('ed-msg','파일 올리는 중… ('+Math.round(f.size/1024)+'KB)');
+    try{const buf=new Uint8Array(await f.arrayBuffer());let bin='';for(let i=0;i<buf.length;i+=0x8000)bin+=String.fromCharCode.apply(null,buf.subarray(i,i+0x8000));
+      const r=await api('/contents/media/'+encodeURIComponent(name),{method:'PUT',body:JSON.stringify({message:'작품 파일: '+f.name,content:btoa(bin),branch:'main'})});
+      if(!r.ok)throw why(r.status);$('f-media').value='media/'+name;say('ed-msg','파일을 올렸습니다. 제목을 채우고 게시를 누르세요.','ok')}
+    catch(err){say('ed-msg',typeof err==='string'?err:'파일을 올리지 못했습니다.','err')}});
   $('f-body').addEventListener('input',prev);
   $('new').onclick=()=>openEditor(null);
   $('cancel').onclick=()=>{$('editor').hidden=true;editing=null};
   $('save').onclick=async()=>{const title=$('f-title').value.trim(),body=$('f-body').value;
     if(!title){say('ed-msg','제목을 입력하세요.','err');return}
-    if(!body.trim()){say('ed-msg','본문을 입력하세요.','err');return}
+    if(!body.trim()&&$('f-kind').value==='text'){say('ed-msg','본문을 입력하세요.','err');return}
     const date=$('f-date').value||today();
-    const rec={id:editing?editing.id:date.replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,6),title,category:$('f-cat').value,date,summary:$('f-sum').value.trim(),body,updated:editing?today():date};
+    const kind=$('f-kind').value,media=$('f-media').value.trim();
+    if(kind!=='text'&&!media){say('ed-msg','작품 파일을 올리거나 주소를 넣으세요.','err');return}
+    const rec={id:editing?editing.id:date.replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,6),kind,title,category:kind==='text'?$('f-cat').value:'',date,summary:$('f-sum').value.trim(),media:kind==='text'?'':media,body,updated:editing?today():date};
     $('save').disabled=true;say('ed-msg','저장하는 중…');
     try{await load();const next=editing?posts.map(x=>x.id===rec.id?rec:x):[rec,...posts];
       if(editing&&!posts.some(x=>x.id===rec.id))throw '이 글은 이미 지워졌습니다.';
-      await write(next,(editing?'글 수정: ':'새 글: ')+title);render();say('ed-msg','게시했습니다. 약 1분 뒤 홈페이지에 보입니다.','ok');editing=rec}
+      await write(next,(editing?'작품 수정: ':'새 작품: ')+title);render();say('ed-msg','게시했습니다. 약 1분 뒤 홈페이지에 보입니다.','ok');editing=rec}
     catch(err){say('ed-msg',String(err),'err')}
     $('save').disabled=false};
   async function connect(){cfg={owner:$('owner').value.trim(),repo:$('repo').value.trim()||'homepage',token:$('token').value.trim()};

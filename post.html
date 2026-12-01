@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>문학도의 AI 공방 글</title>
+<title>문학도의 AI 공방 작품</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 :root{
@@ -52,14 +52,21 @@ h1{font-size:clamp(30px,5.4vw,48px);line-height:1.18;letter-spacing:-.03em;margi
 .sum{font-size:20px;color:var(--muted);margin:0 0 16px;line-height:1.5}
 .date{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
 .state{padding:80px 0;text-align:center;color:var(--muted)}
+.media{margin:28px 0 8px}
+.media img{width:100%;border-radius:18px;display:block}
+.media .yt{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:var(--alt)}
+.media .yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.media video{width:100%;border-radius:18px;background:#000}
+.media audio{width:100%}
+.media .out{display:inline-block;margin-top:10px}
 .foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font-size:15px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <nav class="top"><a href="index.html#notes">← 문학도의 AI 공방</a></nav>
+  <nav class="top"><a href="index.html">← 문학도의 AI 공방</a></nav>
   <article id="post"><p class="state" id="state">글을 불러오는 중입니다.</p></article>
-  <div class="foot"><a href="index.html#notes">다른 글 보기 ›</a></div>
+  <div class="foot"><a href="index.html" id="back">다른 작품 보기 ›</a></div>
 </div>
 <script>
 /* 작은 마크다운 변환기: 제목, 굵게, 기울임, 링크, 이미지, 목록, 인용, 코드, 구분선 */
@@ -102,8 +109,19 @@ function mdToHtml(src){
   h.append(c,t);
   if(p.summary){const s=document.createElement('p');s.className='sum';s.textContent=p.summary;h.append(s)}
   const d=document.createElement('div');d.className='date';d.textContent=p.date+(p.updated&&p.updated!==p.date?' · 수정 '+p.updated:'');h.append(d);
+  const KN={text:'글',image:'그림',video:'영상',music:'음악'},SEC={text:'writing',image:'art',video:'video',music:'music'};const kind=KN[p.kind]?p.kind:'text';
+  c.textContent=p.category&&kind==='text'?p.category:KN[kind];document.getElementById('back').href='index.html#'+SEC[kind];
+  const safe=u=>{u=String(u||'').trim();return /^https:\/\//i.test(u)||/^media\/[\w.\-\/가-힣 %()]+$/.test(u)?u:''};
+  const yt=(String(p.media||'').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/)||[])[1];
+  const media=document.createElement('div');media.className='media';const src=safe(p.media);
+  if(kind==='image'&&src){const img=document.createElement('img');img.src=src;img.alt=p.title;media.append(img)}
+  else if(yt){const w=document.createElement('div');w.className='yt';const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+yt;f.title=p.title;f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';f.allowFullscreen=true;f.loading='lazy';w.append(f);media.append(w);
+    const o=document.createElement('a');o.className='out';o.href='https://www.youtube.com/watch?v='+yt;o.target='_blank';o.rel='noopener';o.textContent='유튜브에서 보기 ›';media.append(o)}
+  else if(kind==='video'&&src){const v=document.createElement('video');v.controls=true;v.preload='metadata';v.src=src;media.append(v)}
+  else if(kind==='music'&&src){const a=document.createElement('audio');a.controls=true;a.preload='metadata';a.src=src;media.append(a)}
+  else if(src){const o=document.createElement('a');o.href=src;o.target='_blank';o.rel='noopener';o.textContent='작품 열기 ›';media.append(o)}
   const body=document.createElement('div');body.className='prose';body.innerHTML=mdToHtml(p.body);
-  box.append(h,body);
+  box.append(h);if(media.childNodes.length)box.append(media);box.append(body);
 })();
 window.addEventListener('hashchange',()=>location.reload());
 </script>

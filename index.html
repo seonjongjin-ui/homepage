@@ -1,8 +1,8 @@
 <title>문학도의 AI 공방</title>
-<meta name="description" content="코딩을 모르는 50대 문학도가 AI로 직접 만든 앱과 게임, 그리고 만든 과정의 기록.">
+<meta name="description" content="문학도가 AI와 함께 쓰고, 그리고, 만든 글·그림·영상·음악·게임을 모아 두는 공간.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="문학도의 AI 공방">
-<meta property="og:description" content="코딩 모르는 50대 문학도가 AI로 직접 만든 것들.">
+<meta property="og:description" content="글·그림·영상·음악·게임, 직접 만든 것들을 한곳에.">
 <meta name="twitter:card" content="summary">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -278,93 +278,83 @@ footer{font-family:var(--f-body);background:var(--alt);border-top:1px solid var(
   nav.top{gap:16px}
 }
 ol.list li.noart{grid-template-columns:1fr}
+
+/* 작품 카드 (그림·영상) */
+.works{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+.works.wide{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.work{display:flex;flex-direction:column;background:var(--surface);border-radius:22px;overflow:hidden;text-decoration:none;color:var(--fg);min-width:0;transition:transform .2s}
+section.cat:nth-of-type(odd) .work{background:var(--card)}
+.work:hover{transform:translateY(-3px)}
+.work .thumb{position:relative;aspect-ratio:4/3;background:radial-gradient(120% 100% at 20% 10%,var(--accent-soft),transparent 60%),var(--alt);overflow:hidden}
+.work.vid .thumb{aspect-ratio:16/9}
+.work .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.work .play{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.work .play::after{content:"";position:absolute;left:22px;top:17px;border-style:solid;border-width:11px 0 11px 17px;border-color:transparent transparent transparent #fff}
+.work .tx{padding:16px 20px 20px;display:grid;gap:4px}
+.work h3{margin:0;font-size:19px;letter-spacing:-.015em;line-height:1.3}
+.work p{margin:0;color:var(--muted);font-size:15px;line-height:1.5}
+.work .date{font-size:13px;margin-top:4px}
+.empty{text-align:center;padding:48px 20px;border:1.5px dashed var(--line);border-radius:22px;color:var(--muted);font-size:16px;margin:0}
+ol.list.tracks li .item audio{width:100%;max-width:520px;margin-top:14px;display:block}
+@media (prefers-reduced-motion:reduce){.work{transition:none}.work:hover{transform:none}}
 </style>
 
 <div class="wrap">
   <header class="site">
     <a class="logo" href="#all"><b>문학도</b>의 AI 공방</a>
     <nav class="top" aria-label="주요 메뉴">
-      <a href="#tools">도구</a><a href="#notes">제작기</a><a href="#play">놀이터</a><a href="#about">소개</a>
+      <a href="#writing">글</a><a href="#art">그림</a><a href="#video">영상</a><a href="#music">음악</a><a href="#games">게임</a><a href="#about">소개</a>
     </nav>
   </header>
 
   <section class="intro">
-    <p class="kicker">50대 문학도 · 코딩 경험 없음</p>
-    <h1>코딩 모르는 문학도가 <em>AI로 직접 만든</em> 것들.</h1>
-    <p>코딩을 몰라도 여기까지는 됩니다. 제가 해 본 만큼을 보여 드리니, 따라 해 보셔도 좋습니다.</p>
-    <div class="cta"><a class="btn" href="#tools">도구 써 보기</a><a class="link" href="#notes">제작기 읽기 ›</a></div>
-    <div class="method" aria-label="실험 기록 방식">
-      <div><b>01 문제</b><span>무엇이 번거로웠나</span></div>
-      <div><b>02 만든 것</b><span>어떤 도구로 풀었나</span></div>
-      <div><b>03 결과</b><span>얼마나 줄었나</span></div>
-      <div><b>04 한계</b><span>아직 안 되는 것</span></div>
-    </div>
-    <div class="stats" aria-label="작업물 수">
-      <div><strong id="n-tools">0</strong>도구</div>
-      <div><strong id="n-notes">0</strong>제작기</div>
-      <div><strong id="n-play">0</strong>놀이터</div>
-    </div>
+    <p class="kicker">문학도의 AI 공방</p>
+    <h1>쓰고, 그리고, 만든 것들을<br><em>한곳에</em>.</h1>
+    <p>글과 그림, 영상, 음악, 직접 만든 게임까지. 새 작품이 생기면 여기에 올립니다.</p>
+    <div class="cta"><a class="btn" href="#writing">작품 둘러보기</a><a class="link" href="#games">게임 하러 가기 ›</a></div>
   </section>
 
   <div class="tabs" role="toolbar" aria-label="분류 선택">
     <button id="t-all" data-f="all" aria-pressed="true">전체<span id="c-all"></span></button>
-    <button id="t-tools" data-f="tools" aria-pressed="false">도구<span id="c-tools"></span></button>
-    <button id="t-notes" data-f="notes" aria-pressed="false">제작기<span id="c-notes"></span></button>
-    <button id="t-play" data-f="play" aria-pressed="false">놀이터<span id="c-play"></span></button>
+    <button id="t-writing" data-f="writing" aria-pressed="false">글<span id="c-writing"></span></button>
+    <button id="t-art" data-f="art" aria-pressed="false">그림<span id="c-art"></span></button>
+    <button id="t-video" data-f="video" aria-pressed="false">영상<span id="c-video"></span></button>
+    <button id="t-music" data-f="music" aria-pressed="false">음악<span id="c-music"></span></button>
+    <button id="t-games" data-f="games" aria-pressed="false">게임<span id="c-games"></span></button>
   </div>
 
-  <section class="cat" data-cat="tools" id="tools-sec">
-    <h2>도구</h2>
-    <p class="desc">브라우저에서 바로 쓰는 실험 결과물. 데이터는 내 기기 밖으로 나가지 않습니다.</p>
-    <article class="tool" id="t-cap">
-      <div class="game-head">
-        <div><p class="exp-no">실험 01 · 2026.11</p><h3>찰칵</h3><p>화면이나 창을 찍어서 필요한 부분만 잘라 PNG로 저장합니다. 이미지는 내 브라우저 안에서만 처리되고 어디에도 올라가지 않습니다.</p></div>
-      </div>
-      <dl class="record">
-        <div><dt>문제</dt><dd>화면을 찍고 자르고 저장하려면 프로그램을 여러 번 오가야 했다.</dd></div>
-        <div><dt>만든 것</dt><dd>캡쳐·붙여넣기·자르기·복사·PNG 저장을 한 페이지에서.</dd></div>
-        <div><dt>결과</dt><dd>설치 없이 브라우저에서 동작. 이미지는 밖으로 나가지 않는다.</dd></div>
-        <div><dt>한계</dt><dd>휴대폰과 일부 브라우저는 화면 캡쳐를 지원하지 않는다. 붙여넣기는 된다.</dd></div>
-      </dl>
-      <div class="cap-bar">
-        <button class="btn" id="cap-shot" type="button">화면 캡쳐</button>
-        <select id="cap-delay" aria-label="캡쳐 지연">
-          <option value="0">바로</option><option value="3">3초 뒤</option><option value="5">5초 뒤</option>
-        </select>
-        <label class="btn ghost" for="cap-file">이미지 열기</label>
-        <input type="file" id="cap-file" accept="image/*">
-      </div>
-      <div id="cap-stage">
-        <div id="cap-empty">
-          <b>화면 캡쳐</b>를 눌러 찍을 화면·창·탭을 고르세요.<br>
-          운영체제로 찍은 캡쳐는 <kbd>Ctrl</kbd>+<kbd>V</kbd>로 붙여넣거나 여기로 끌어다 놓으면 됩니다.<br>
-          <span style="font-size:12.5px">윈도우 <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> · 맥 <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>4</kbd> 후 <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>V</kbd></span>
-        </div>
-        <canvas id="cap-cv" hidden></canvas>
-        <div id="cap-sel" hidden></div>
-      </div>
-      <div class="cap-info" id="cap-info"></div>
-      <div class="cap-bar">
-        <button class="btn ghost" id="cap-crop" type="button" disabled>선택 영역 자르기</button>
-        <button class="btn ghost" id="cap-undo" type="button" disabled>원본으로</button>
-        <button class="btn ghost" id="cap-copy" type="button" disabled>복사</button>
-        <button class="btn" id="cap-save" type="button" disabled>PNG 저장</button>
-      </div>
-      <p class="cap-msg" id="cap-msg" role="status"></p>
-    </article>
-  </section>
-
-  <section class="cat" data-cat="notes" id="notes-sec">
-    <h2>제작기</h2>
-    <p class="desc">만든 과정과 따라 하는 방법. 된 것과 안 된 것을 같이 적습니다.</p>
-    <ol class="list">
+  <section class="cat" data-cat="writing" id="writing-sec">
+    <h2>글</h2>
+    <p class="desc">생각, 기록, 따라 하기 가이드.</p>
+    <ol class="list" id="writing-list">
       <li><time class="date">2026.11.28</time><div class="item"><h3><a href="mac-mini-remote.html">집에 켜둔 맥미니, 밖에서 아이폰·아이패드로 쓰기</a></h3><p>화면 공유, 잠자기 방지, Tailscale 연결까지 초보자용 단계별 가이드. 체크리스트 포함.</p><div class="meta"><span class="chip">가이드</span><span>따라 하기 약 40분</span></div><a class="more" href="mac-mini-remote.html">읽어 보기 ›</a></div><div class="art" aria-hidden="true"><i class="mini"></i><i class="wire"></i><i class="phone"></i></div></li>
     </ol>
   </section>
 
-  <section class="cat" data-cat="play" id="play-sec">
-    <h2>놀이터</h2>
-    <p class="desc">AI 코딩 연습으로 만든 오리지널 게임. 쉬어 가는 칸입니다.</p>
+  <section class="cat" data-cat="art" id="art-sec">
+    <h2>그림</h2>
+    <p class="desc">그리고 만든 이미지들.</p>
+    <div class="works" id="art-list"></div>
+    <p class="empty" data-empty="art">아직 올린 그림이 없습니다. 첫 작품을 준비하고 있습니다.</p>
+  </section>
+
+  <section class="cat" data-cat="video" id="video-sec">
+    <h2>영상</h2>
+    <p class="desc">직접 찍고 만든 영상.</p>
+    <div class="works wide" id="video-list"></div>
+    <p class="empty" data-empty="video">아직 올린 영상이 없습니다. 첫 작품을 준비하고 있습니다.</p>
+  </section>
+
+  <section class="cat" data-cat="music" id="music-sec">
+    <h2>음악</h2>
+    <p class="desc">만들고 고른 소리들. 바로 들을 수 있습니다.</p>
+    <ol class="list tracks" id="music-list"></ol>
+    <p class="empty" data-empty="music">아직 올린 음악이 없습니다. 첫 작품을 준비하고 있습니다.</p>
+  </section>
+
+  <section class="cat" data-cat="games" id="games-sec">
+    <h2>게임·앱</h2>
+    <p class="desc">AI와 함께 직접 만든 오리지널 게임과 작은 도구. 브라우저에서 바로 됩니다.</p>
     <article class="game" id="g-floors">
       <div class="game-head">
         <div><h3>층층</h3><p>크기가 제각각인 조각을 쌓아 가로줄을 채우면 사라지는 퍼즐. 2칸부터 4칸까지 5종.</p></div>
@@ -409,13 +399,49 @@ ol.list li.noart{grid-template-columns:1fr}
       </div>
       <p class="keys">마우스: 움직여서 받침 이동 · 클릭으로 발사<br>키보드: ← → 이동 · 스페이스 발사 · P 일시정지 · 휴대폰: 판 위에서 손가락을 좌우로, 탭으로 발사</p>
     </article>
+    <article class="tool" id="t-cap" style="margin-top:24px">
+      <div class="game-head">
+        <div><p class="exp-no">실험 01 · 2026.11</p><h3>찰칵</h3><p>화면이나 창을 찍어서 필요한 부분만 잘라 PNG로 저장합니다. 이미지는 내 브라우저 안에서만 처리되고 어디에도 올라가지 않습니다.</p></div>
+      </div>
+      <dl class="record">
+        <div><dt>문제</dt><dd>화면을 찍고 자르고 저장하려면 프로그램을 여러 번 오가야 했다.</dd></div>
+        <div><dt>만든 것</dt><dd>캡쳐·붙여넣기·자르기·복사·PNG 저장을 한 페이지에서.</dd></div>
+        <div><dt>결과</dt><dd>설치 없이 브라우저에서 동작. 이미지는 밖으로 나가지 않는다.</dd></div>
+        <div><dt>한계</dt><dd>휴대폰과 일부 브라우저는 화면 캡쳐를 지원하지 않는다. 붙여넣기는 된다.</dd></div>
+      </dl>
+      <div class="cap-bar">
+        <button class="btn" id="cap-shot" type="button">화면 캡쳐</button>
+        <select id="cap-delay" aria-label="캡쳐 지연">
+          <option value="0">바로</option><option value="3">3초 뒤</option><option value="5">5초 뒤</option>
+        </select>
+        <label class="btn ghost" for="cap-file">이미지 열기</label>
+        <input type="file" id="cap-file" accept="image/*">
+      </div>
+      <div id="cap-stage">
+        <div id="cap-empty">
+          <b>화면 캡쳐</b>를 눌러 찍을 화면·창·탭을 고르세요.<br>
+          운영체제로 찍은 캡쳐는 <kbd>Ctrl</kbd>+<kbd>V</kbd>로 붙여넣거나 여기로 끌어다 놓으면 됩니다.<br>
+          <span style="font-size:12.5px">윈도우 <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> · 맥 <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>4</kbd> 후 <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>V</kbd></span>
+        </div>
+        <canvas id="cap-cv" hidden></canvas>
+        <div id="cap-sel" hidden></div>
+      </div>
+      <div class="cap-info" id="cap-info"></div>
+      <div class="cap-bar">
+        <button class="btn ghost" id="cap-crop" type="button" disabled>선택 영역 자르기</button>
+        <button class="btn ghost" id="cap-undo" type="button" disabled>원본으로</button>
+        <button class="btn ghost" id="cap-copy" type="button" disabled>복사</button>
+        <button class="btn" id="cap-save" type="button" disabled>PNG 저장</button>
+      </div>
+      <p class="cap-msg" id="cap-msg" role="status"></p>
+    </article>
   </section>
 
   <section class="about" id="about">
     <div>
       <h2>소개</h2>
-      <p>문학을 공부했고 코딩은 배운 적이 없습니다. 50대에 AI를 붙잡고 직접 만들어 보면서 익힌 것을 기록하는 공간입니다.</p>
-      <p>새 실험은 월 2회를 목표로 올립니다. 각 실험은 문제, 만든 것, 결과, 한계 순서로 정리합니다.</p>
+      <p>문학을 공부했고 코딩은 배운 적이 없습니다. AI와 함께 글을 쓰고, 그림을 그리고, 영상과 음악을 만들고, 게임까지 만들어 봅니다.</p>
+      <p>만든 것은 장르를 가리지 않고 이곳에 모읍니다.</p>
     </div>
   </section>
 
@@ -425,11 +451,12 @@ ol.list li.noart{grid-template-columns:1fr}
 <script>
 (function(){
   const secs=[...document.querySelectorAll('section.cat')];
-  const keys=['tools','notes','play'];
-  const count=c=>document.querySelector('[data-cat="'+c+'"]').querySelectorAll('li,.app,.game,.tool').length;
-  let total=0;
-  keys.forEach(k=>{const v=count(k);total+=v;document.getElementById('n-'+k).textContent=v;document.getElementById('c-'+k).textContent=v});
-  document.getElementById('c-all').textContent=total;
+  const keys=['writing','art','video','music','games'];
+  window.__recount=function(){let total=0;
+    keys.forEach(k=>{const sec=document.querySelector('[data-cat="'+k+'"]');const v=sec.querySelectorAll('ol.list>li,.work,.game,.tool').length;total+=v;
+      document.getElementById('c-'+k).textContent=v;const em=sec.querySelector('.empty');if(em)em.hidden=v>0});
+    document.getElementById('c-all').textContent=total};
+  window.__recount();
   const valid=['all',...keys];
   function show(f){
     if(!valid.includes(f))f='all';
@@ -710,23 +737,40 @@ ol.list li.noart{grid-template-columns:1fr}
   build();stick();size();
 })();
 
-/* 관리자 페이지에서 쓴 글(posts.json)을 제작기 목록에 붙이기 */
+/* posts.json의 작품을 종류별 칸에 붙이기 (글·그림·영상·음악) */
 (async function(){
   let posts=[];try{const r=await fetch('posts.json',{cache:'no-store'});if(r.ok)posts=await r.json()}catch(e){return}
   if(!Array.isArray(posts)||!posts.length)return;
-  const ol=document.querySelector('#notes-sec ol.list');if(!ol)return;
+  const safe=u=>{u=String(u||'').trim();return /^https:\/\//i.test(u)||/^media\/[\w.\-\/가-힣 %()]+$/.test(u)?u:''};
+  const ytId=u=>{const m=String(u||'').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/);return m?m[1]:''};
+  const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
+  const href=p=>'post.html#'+encodeURIComponent(p.id);
+  const dot=d=>String(d||'').replace(/-/g,'.');
   posts.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
-  const frag=document.createDocumentFragment();
-  for(const p of posts){const li=document.createElement('li');li.className='noart';
-    const t=document.createElement('time');t.className='date';t.textContent=String(p.date||'').replace(/-/g,'.');
-    const it=document.createElement('div');it.className='item';
-    const h=document.createElement('h3');const a=document.createElement('a');a.href='post.html#'+encodeURIComponent(p.id);a.textContent=p.title;h.append(a);it.append(h);
-    if(p.summary){const d=document.createElement('p');d.textContent=p.summary;it.append(d)}
-    const m=document.createElement('div');m.className='meta';const ch=document.createElement('span');ch.className='chip';ch.textContent=p.category||'글';m.append(ch);it.append(m);
-    const more=document.createElement('a');more.className='more';more.href=a.href;more.textContent='읽어 보기 ›';it.append(more);
-    li.append(t,it);frag.append(li)}
-  ol.prepend(frag);
-  const n=document.querySelectorAll('#notes-sec li').length,cn=document.getElementById('c-notes'),ca=document.getElementById('c-all');
-  if(cn){const old=+cn.textContent||0;cn.textContent=n;if(ca)ca.textContent=(+ca.textContent||0)+(n-old)}
+  const lists={text:document.getElementById('writing-list'),image:document.getElementById('art-list'),video:document.getElementById('video-list'),music:document.getElementById('music-list')};
+  const buckets={text:[],image:[],video:[],music:[]};
+  for(const p of posts){const k=buckets[p.kind]?p.kind:'text';buckets[k].push(p)}
+  // 글
+  buckets.text.slice().reverse().forEach(p=>{const li=el('li','noart');li.append(el('time','date',dot(p.date)));
+    const it=el('div','item');const h=el('h3');const a=el('a',null,p.title);a.href=href(p);h.append(a);it.append(h);
+    if(p.summary)it.append(el('p',null,p.summary));const m=el('div','meta');m.append(el('span','chip',p.category||'글'));it.append(m);
+    const more=el('a','more','읽어 보기 ›');more.href=href(p);it.append(more);li.append(it);lists.text.prepend(li)});
+  // 그림·영상 카드
+  function card(p,kind){const a=el('a','work'+(kind==='video'?' vid':''));a.href=href(p);
+    const th=el('div','thumb');let src='';
+    if(kind==='image')src=safe(p.media);else{const y=ytId(p.media);src=y?'https://i.ytimg.com/vi/'+y+'/hqdefault.jpg':safe(p.thumb)}
+    if(src){const img=el('img');img.src=src;img.alt='';img.loading='lazy';img.onerror=()=>img.remove();th.append(img)}
+    if(kind==='video')th.append(el('span','play'));
+    const tx=el('div','tx');tx.append(el('h3',null,p.title));if(p.summary)tx.append(el('p',null,p.summary));tx.append(el('time','date',dot(p.date)));
+    a.append(th,tx);return a}
+  buckets.image.forEach(p=>lists.image.append(card(p,'image')));
+  buckets.video.forEach(p=>lists.video.append(card(p,'video')));
+  // 음악
+  buckets.music.forEach(p=>{const li=el('li','noart track');li.append(el('time','date',dot(p.date)));const it=el('div','item');
+    const h=el('h3');const a=el('a',null,p.title);a.href=href(p);h.append(a);it.append(h);if(p.summary)it.append(el('p',null,p.summary));
+    const src=safe(p.media);if(src&&!ytId(src)){const au=el('audio');au.controls=true;au.preload='none';au.src=src;it.append(au)}
+    else{const more=el('a','more','들으러 가기 ›');more.href=href(p);it.append(more)}
+    li.append(it);lists.music.append(li)});
+  window.__recount&&window.__recount();
 })();
 </script>
