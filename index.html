@@ -1,9 +1,13 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
 <title>문학도의 AI 공방</title>
 <meta name="description" content="문학도가 AI와 함께 쓰고, 그리고, 만든 글·그림·영상·음악·게임을 모아 두는 공간.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="문학도의 AI 공방">
 <meta property="og:description" content="글·그림·영상·음악·게임, 직접 만든 것들을 한곳에.">
 <meta name="twitter:card" content="summary">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap">
@@ -94,7 +98,9 @@ footer{padding-block:24px 40px;font-family:var(--f-mono);font-size:12px;color:va
 .game-head p{margin:2px 0 0;color:var(--muted);font-size:14px}
 .stage{display:flex;gap:16px;justify-content:center;align-items:flex-start;flex-wrap:wrap;touch-action:manipulation}
 .board-wrap{position:relative;line-height:0}
-#cv{display:block;border-radius:6px;background:var(--board);border:1px solid var(--line);touch-action:none}
+[hidden]{display:none!important}
+@media (pointer:coarse){.k-desk{display:none}}
+#cv{display:block;border-radius:6px;background:var(--board);border:1px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .overlay{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1.5;background:color-mix(in srgb,var(--bg) 78%,transparent);border-radius:6px;padding:16px}
 .overlay strong{display:block;font-size:20px;margin-bottom:4px}
 .overlay p{margin:0 0 12px;color:var(--muted);font-size:13.5px}
@@ -357,7 +363,7 @@ ol.list.tracks li .item audio{width:100%;max-width:520px;margin-top:14px;display
     <p class="desc">AI와 함께 직접 만든 오리지널 게임과 작은 도구. 브라우저에서 바로 됩니다.</p>
     <article class="game" id="g-floors">
       <div class="game-head">
-        <div><h3>층층</h3><p>크기가 제각각인 조각을 쌓아 가로줄을 채우면 사라지는 퍼즐. 2칸부터 4칸까지 5종.</p></div>
+        <div><h3>층층</h3><p>네 칸짜리 블록 7종을 쌓아 가로줄을 채우면 사라지는 퍼즐.</p></div>
         <button class="btn ghost" id="g-pause" type="button" disabled>일시정지</button>
       </div>
       <div class="stage">
@@ -373,14 +379,7 @@ ol.list.tracks li .item audio{width:100%;max-width:520px;margin-top:14px;display
           <div>다음<canvas id="nx"></canvas></div>
         </div>
       </div>
-      <div class="pad" id="pad" aria-label="터치 조작">
-        <button type="button" data-a="left" aria-label="왼쪽">←</button>
-        <button type="button" data-a="rot" aria-label="회전">↻</button>
-        <button type="button" data-a="right" aria-label="오른쪽">→</button>
-        <button type="button" data-a="down" aria-label="천천히 내리기">↓</button>
-        <button type="button" data-a="drop" aria-label="바로 내리기">⤓</button>
-      </div>
-      <p class="keys">키보드: ← → 이동 · ↑ 회전 · ↓ 내리기 · 스페이스 바로 내리기 · P 일시정지<br>휴대폰: 아래 버튼 또는 판을 밀기(좌우·아래), 탭하면 회전</p>
+      <p class="keys"><span class="k-desk">키보드: ← → 이동 · ↑ 회전 · ↓ 내리기 · 스페이스 바로 내리기 · P 일시정지<br></span>휴대폰: 판을 탭하면 회전 · 좌우로 밀면 이동 · 길게 누르면 빠르게 내려옴 · 아래로 휙 쓸면 바로 떨어짐</p>
     </article>
     <article class="game" id="g-bricks" style="margin-top:14px">
       <div class="game-head">
@@ -470,15 +469,18 @@ ol.list.tracks li .item audio{width:100%;max-width:520px;margin-top:14px;display
 
 /* 층층: 낙하 블록 퍼즐 */
 (function(){
-  const W=9,H=16;
+  const W=10,H=18;
+  // 네 칸 블록 7종
   const SHAPES=[
-    {c:[[0,0],[1,0]],w:2},                       // 2칸
-    {c:[[0,0],[1,0],[2,0]],w:3},                 // 일자 3칸
-    {c:[[0,0],[0,1],[1,1]],w:3},                 // 꺾쇠 3칸
-    {c:[[0,0],[1,0],[0,1],[1,1]],w:2.5},         // 정사각 4칸
-    {c:[[0,0],[1,0],[1,1],[2,1]],w:2},           // 계단 4칸
+    [[0,1],[1,1],[2,1],[3,1]],   // I
+    [[0,0],[1,0],[0,1],[1,1]],   // O
+    [[1,0],[0,1],[1,1],[2,1]],   // T
+    [[1,0],[2,0],[0,1],[1,1]],   // S
+    [[0,0],[1,0],[1,1],[2,1]],   // Z
+    [[0,0],[0,1],[1,1],[2,1]],   // J
+    [[2,0],[0,1],[1,1],[2,1]],   // L
   ];
-  const TOTAL=SHAPES.reduce((a,s)=>a+s.w,0);
+  let bag=[];
   const $=id=>document.getElementById(id);
   const cv=$('cv'),cx=cv.getContext('2d'),nx=$('nx'),nc=nx.getContext('2d');
   const ov=$('ov'),ovT=$('ov-t'),ovP=$('ov-p'),startB=$('g-start'),pauseB=$('g-pause');
@@ -491,8 +493,9 @@ ol.list.tracks li .item audio{width:100%;max-width:520px;margin-top:14px;display
     colors.line=s.getPropertyValue('--line').trim();colors.board=s.getPropertyValue('--board').trim();}
   const norm=c=>{const mx=Math.min(...c.map(p=>p[0])),my=Math.min(...c.map(p=>p[1]));return c.map(p=>[p[0]-mx,p[1]-my])};
   const width=c=>Math.max(...c.map(p=>p[0]))+1;
-  function pick(){let r=Math.random()*TOTAL;for(let i=0;i<SHAPES.length;i++){r-=SHAPES[i].w;if(r<=0)return mk(i)}return mk(0)}
-  function mk(i){let c=SHAPES[i].c.map(p=>p.slice());const t=Math.floor(Math.random()*4);for(let k=0;k<t;k++)c=rot(c);return{c,id:i+1,x:0,y:0}}
+  // 7개를 한 묶음으로 섞어 차례로 꺼냄: 같은 블록이 너무 오래 안 나오는 일을 막음
+  function pick(){if(!bag.length){bag=[0,1,2,3,4,5,6];for(let i=6;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}}return mk(bag.pop())}
+  function mk(i){return{c:norm(SHAPES[i].map(p=>p.slice())),id:i+1,x:0,y:0}}
   const rot=c=>norm(c.map(([x,y])=>[-y,x]));
   function hit(c,x,y){for(const[a,b]of c){const X=x+a,Y=y+b;if(X<0||X>=W||Y>=H)return true;if(Y>=0&&board[Y][X])return true}return false}
   function spawn(){cur=next||pick();next=pick();cur.x=Math.floor((W-width(cur.c))/2);cur.y=-Math.max(...cur.c.map(p=>p[1]));
@@ -522,10 +525,11 @@ ol.list.tracks li .item audio{width:100%;max-width:520px;margin-top:14px;display
     const w=width(next.c),h=Math.max(...next.c.map(p=>p[1]))+1;nc.save();nc.translate((4-w)*s/2,(3-h)*s/2);
     for(const[a,b]of next.c)cell(nc,a,b,s,colors[next.id],1);nc.restore()}
   function size(){const wrap=cv.closest('.stage').clientWidth;const byW=Math.floor(Math.min(wrap-(wrap>460?150:0),340)/W);
-    const byH=Math.floor(window.innerHeight*(wrap>460?.66:.56)/H);cs=Math.max(16,Math.min(byW,byH,36));const dpr=window.devicePixelRatio||1;
+    const byH=Math.floor(window.innerHeight*(wrap>460?.66:.7)/H);cs=Math.max(16,Math.min(byW,byH,36));const dpr=window.devicePixelRatio||1;
     cv.width=W*cs*dpr;cv.height=H*cs*dpr;cv.style.width=W*cs+'px';cv.style.height=H*cs+'px';if(board)draw();drawNext()}
-  function reset(){board=Array.from({length:H},()=>Array(W).fill(0));score=0;lines=0;level=1;next=null;stats()}
-  function start(){window.__ag='floors';window.dispatchEvent(new Event('game-switch'));reset();state='play';ov.hidden=true;pauseB.disabled=false;pauseB.textContent='일시정지';spawn();draw();last=performance.now();acc=0;requestAnimationFrame(loop)}
+  function reset(){board=Array.from({length:H},()=>Array(W).fill(0));score=0;lines=0;level=1;next=null;bag=[];stats()}
+  function start(){if(matchMedia('(pointer:coarse)').matches){const tb=document.querySelector('.tabs'),off=tb?tb.getBoundingClientRect().bottom:0,top=$('g-floors').querySelector('.stage').getBoundingClientRect().top;window.scrollBy({top:top-off-8,behavior:'smooth'})}
+    window.__ag='floors';window.dispatchEvent(new Event('game-switch'));reset();state='play';ov.hidden=true;pauseB.disabled=false;pauseB.textContent='일시정지';spawn();draw();last=performance.now();acc=0;requestAnimationFrame(loop)}
   function pause(v){if(state==='play'&&v!==false){state='pause';ovT.textContent='일시정지';ovP.textContent='이어서 하려면 계속을 누르세요.';startB.textContent='계속';ov.hidden=false;pauseB.textContent='계속'}
     else if(state==='pause'&&v!==true){state='play';ov.hidden=true;pauseB.textContent='일시정지';last=performance.now();requestAnimationFrame(loop)}}
   function over(){state='over';draw();ovT.textContent='끝';ovP.textContent='점수 '+score+' · 줄 '+lines;startB.textContent='다시 시작';ov.hidden=false;pauseB.disabled=true}
@@ -537,19 +541,25 @@ ol.list.tracks li .item audio{width:100%;max-width:520px;margin-top:14px;display
     if(m){e.preventDefault();m()}});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
   window.addEventListener('game-switch',()=>{if(window.__ag!=='floors')pause(true)});
-  // 터치 버튼: 누르고 있으면 반복
-  const act={left:()=>move(-1,0),right:()=>move(1,0),down:soft,rot:turn,drop:hard};
-  document.querySelectorAll('#pad button').forEach(b=>{let t1,t2;const stop=()=>{clearTimeout(t1);clearInterval(t2)};
-    b.addEventListener('pointerdown',e=>{e.preventDefault();const a=act[b.dataset.a];a();
-      if(['left','right','down'].includes(b.dataset.a)){t1=setTimeout(()=>{t2=setInterval(a,70)},220)}});
-    ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop))});
-  // 판 위 밀기 제스처
-  let sx,sy,moved;
-  cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;sx=e.clientX;sy=e.clientY;moved=false});
-  cv.addEventListener('pointermove',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;
-    if(Math.abs(dx)>=cs){move(Math.sign(dx),0);sx=e.clientX;moved=true}
-    else if(dy>=cs){soft();sy=e.clientY;moved=true}});
-  cv.addEventListener('pointerup',e=>{if(sx==null)return;const dy=e.clientY-sy;if(!moved)turn();else if(dy>cs*3)hard();sx=null});
+  // 판 위 터치: 탭=회전, 좌우로 밀기=이동, 길게 누르기=빠르게 내리기, 아래로 휙=바로 떨어뜨리기
+  let tp=null;
+  const stopFast=()=>{if(tp&&tp.iv){clearInterval(tp.iv);tp.iv=null}};
+  cv.addEventListener('pointerdown',e=>{if(state!=='play')return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}
+    tp={id:e.pointerId,x0:e.clientX,y0:e.clientY,ax:e.clientX,t0:performance.now(),moved:false,fast:false,iv:null,piece:cur};
+    tp.lt=setTimeout(()=>{if(!tp||tp.moved||state!=='play')return;tp.fast=true;soft();
+      tp.iv=setInterval(()=>{if(!tp||state!=='play'||cur!==tp.piece){stopFast();return}soft()},40)},260)});
+  cv.addEventListener('pointermove',e=>{if(!tp||e.pointerId!==tp.id)return;
+    const step=Math.max(14,cs*.85),dx=e.clientX-tp.ax;
+    if(!tp.moved&&Math.hypot(e.clientX-tp.x0,e.clientY-tp.y0)>10){tp.moved=true;clearTimeout(tp.lt)}
+    if(Math.abs(dx)>=step){const n=Math.trunc(dx/step);for(let i=0;i<Math.abs(n);i++)move(Math.sign(n),0);tp.ax+=n*step}});
+  const endTouch=e=>{if(!tp||e.pointerId!==tp.id)return;clearTimeout(tp.lt);stopFast();
+    const dt=performance.now()-tp.t0,dx=e.clientX-tp.x0,dy=e.clientY-tp.y0;
+    if(e.type==='pointerup'&&!tp.fast){
+      if(!tp.moved&&dt<260)turn();
+      else if(dy>cs*2.5&&dy>Math.abs(dx)*1.5&&dt<300)hard()}
+    tp=null};
+  cv.addEventListener('pointerup',endTouch);cv.addEventListener('pointercancel',endTouch);
+  cv.addEventListener('contextmenu',e=>e.preventDefault());
   window.addEventListener('resize',size);
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readColors();if(board)draw();drawNext()});
   new MutationObserver(()=>{readColors();if(board)draw();drawNext()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
